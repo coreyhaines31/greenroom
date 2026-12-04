@@ -174,7 +174,7 @@
     h += `<div class="pf"><span>${btn("setups", s.setup + " ▾")} ${btn("history", ui.history ? "Hide history" : "History")}</span>${btn("gear", "⚙", "tbi")}</div>`;
     root.className = "pop " + (dark ? "dark" : "light");
     root.innerHTML = h;
-    const ready = v.led === "go";
+    const ready = issues().length === 0; // the menu bar icon warns about device changes, not lighting tips
     menubar.classList.toggle("warn", !ready);
     menubar.setAttribute("aria-label", ready ? "Menu bar icon: ready" : "Menu bar icon: something needs a look");
   }
