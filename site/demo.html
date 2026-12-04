@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Green Room Live Demo · Try the Mac Menu Bar Panel in Your Browser</title>
+  <meta name="description" content="Try Green Room’s menu bar panel in your browser with sample devices. See what it says when AirPods grab the sound, a USB mic is unplugged, or your face is too dark, and the one-click fix for each.">
+  <meta property="og:title" content="Try Green Room in your browser">
+  <meta property="og:description" content="A live web copy of Green Room’s menu bar panel with sample devices. Switch scenarios and click the fixes. No camera or mic access needed.">
+  <meta property="og:image" content="https://greenroomformac.com/images/og/demo.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="https://greenroomformac.com/demo">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://greenroomformac.com/images/og/demo.png">
+  <meta name="theme-color" content="#e2e3e2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131314" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://greenroomformac.com/demo">
+  <link rel="preload" href="/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/barlow-semi-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/barlow-semi-condensed-300.woff2" as="font" type="font/woff2" crossorigin>
+  <style>
+    @font-face {font-family: "Barlow"; font-style: normal; font-weight: 400; font-display: optional; src: url(/fonts/barlow-400.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+    @font-face {font-family: "Barlow"; font-style: normal; font-weight: 500; font-display: optional; src: url(/fonts/barlow-500.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+    @font-face {font-family: "Barlow"; font-style: normal; font-weight: 600; font-display: optional; src: url(/fonts/barlow-600.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+    @font-face {font-family: "Barlow Semi Condensed"; font-style: normal; font-weight: 300; font-display: optional; src: url(/fonts/barlow-semi-condensed-300.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+    @font-face {font-family: "Barlow Semi Condensed"; font-style: normal; font-weight: 600; font-display: optional; src: url(/fonts/barlow-semi-condensed-600.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+    @font-face {font-family: "Barlow Semi Condensed"; font-style: normal; font-weight: 700; font-display: optional; src: url(/fonts/barlow-semi-condensed-700.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+  </style>
+  <link rel="stylesheet" href="/brushed.css">
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/popover.css">
+  <script src="/nav.js" defer></script>
+  <script src="/demo.js" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Green Room live demo", "url": "https://greenroomformac.com/demo", "description": "A web copy of Green Room's menu bar panel with sample devices.", "about": {"@type": "SoftwareApplication", "name": "Green Room", "operatingSystem": "macOS 14 or later", "applicationCategory": "UtilitiesApplication", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "downloadUrl": "https://github.com/coreyhaines31/greenroom/releases/latest", "url": "https://greenroomformac.com"}}</script>
+</head>
+<body class="bx">
+  <header class="nav">
+    <div class="wrap">
+      <a class="brand" href="/"><img src="/images/icon-104.webp" alt="" width="30" height="30"> Green Room</a>
+      <nav>
+        <a href="/#how">How it works</a>
+        <a href="/demo" aria-current="page">Live demo</a>
+        <details class="menu"><summary>Free tests</summary><div class="menu-list"><span>Test in your browser</span><a href="/mic-test">Microphone test</a><a href="/webcam-test">Webcam test</a><a href="/speaker-test">Speaker test</a><a href="/sound-test">Sound test</a><a href="/headphone-test">Headphone test</a><a href="/left-right-audio-test">Left/right audio test</a><span>Mac guides</span><a href="/mac-microphone-not-working">Mac microphone not working</a><a href="/mac-camera-not-working">Mac camera not working</a><a href="/how-to-test-microphone-on-mac">How to test your mic on a Mac</a><span>App fixes</span><a href="/fix">Fix it in Zoom, Teams, Meet, and more</a></div></details>
+        <a href="https://github.com/coreyhaines31/greenroom">GitHub</a>
+        <a class="pill" href="https://github.com/coreyhaines31/greenroom/releases/latest">Download</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero bx-hero">
+      <div class="wrap bx-hero-grid">
+        <div class="hero-copy">
+          <p class="kicker"><span class="dot"></span>Live demo · Sample data</p>
+          <h1>Try Green Room. <em>No install needed.</em></h1>
+          <p class="lede">This is the panel Green Room opens from your menu bar, running on sample devices. Pick a moment that ruins calls, then click the fix and watch the verdict change.</p>
+          <p class="demo-keys-label" id="demo-keys-label">Pick a moment</p>
+          <div class="demo-keys" role="group" aria-labelledby="demo-keys-label">
+            <button type="button" data-scenario="ready" aria-pressed="false" data-say="Everything matches the saved Studio setup, so the panel says Ready and the menu bar icon stays calm.">Ready</button>
+            <button type="button" data-scenario="airpods" aria-pressed="true" data-say="AirPods just connected and grabbed both the mic and the sound, and Zoom put them in call mode. Click Switch back to Studio.">AirPods grabbed sound</button>
+            <button type="button" data-scenario="unplugged" aria-pressed="false" data-say="The Shure MV7 dropped off its hub, so the Mac quietly fell back to its built-in mic. Plug it back in, or use another setup.">USB mic unplugged</button>
+            <button type="button" data-scenario="dark" aria-pressed="false" data-say="Every device is right, but there’s a window behind you and your face is in shadow. Green Room spots it from the preview.">Face too dark</button>
+          </div>
+          <p class="demo-own">This is a web demo with sample data. It never asks for your camera or mic, and nothing you click leaves this page. To check your own devices, try the free <a href="/mic-test">mic test</a> and <a href="/webcam-test">webcam test</a>.</p>
+          <div class="actions">
+            <a class="pill big" href="https://github.com/coreyhaines31/greenroom/releases/latest">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>Download Green Room free</a>
+            <a class="pill big ghost" href="/">See how it works</a>
+          </div>
+          <p class="fineprint">macOS 14 or later · Notarized by Apple · Or install with Homebrew:<br><code>brew install --cask coreyhaines31/tap/greenroom</code></p>
+        </div>
+
+        <div class="bx-mount demo-mount">
+          <span class="bx-screw"></span><span class="bx-screw"></span><span class="bx-screw"></span><span class="bx-screw"></span>
+          <div class="demo-menubar">
+            <span class="demo-tag">Sample data</span>
+            <span class="mb-icon warn" id="demo-menubar-icon" role="img" aria-label="Menu bar icon: something needs a look">
+              <svg class="mb-ready" viewBox="0 0 18 18" aria-hidden="true"><mask id="demo-ready" maskUnits="userSpaceOnUse" x="0" y="0" width="18" height="18"><rect width="18" height="18" fill="#fff"/><circle cx="8.25" cy="10" r="4.5" fill="none" stroke="#010101" stroke-width="1.3"/></mask><g mask="url(#demo-ready)"><circle cx="8.25" cy="10" r="7.35" fill="#fff"/></g><circle cx="15.4" cy="2.7" r="2.3" fill="#fff"/></svg>
+              <svg class="mb-warn" viewBox="0 0 20 18" aria-hidden="true"><path d="M10 1.6 18.6 16.4H1.4Z" fill="#fff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 6.6v4.6M10 13.4v.4" stroke="#1b1b1b" stroke-width="2" stroke-linecap="round"/></svg>
+            </span>
+            <time>9:58 AM</time>
+          </div>
+          <div class="pop light" id="demo-panel" style="--acc:#8448c9" data-pop="green">
+            <noscript><p style="padding:16px">The live demo needs JavaScript. <a href="/">See the panel on the homepage</a>.</p></noscript>
+          </div>
+          <p class="demo-log" id="demo-log" aria-live="polite">AirPods just connected and grabbed both the mic and the sound, and Zoom put them in call mode. Click Switch back to Studio.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="trust">
+      <div class="wrap">
+        <p class="eyebrow">What you just tried</p>
+        <h2>The real app does this with your devices.</h2>
+        <div class="trust-grid">
+          <div>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 0 1 12-4.9L19 9"/><path d="M19 4v5h-5"/><path d="M19 12a7 7 0 0 1-12 4.9L5 15"/><path d="M5 20v-5h5"/></svg>
+            <h3>It watches your saved setup</h3>
+            <p>When AirPods, an iPhone, or a loose dock changes your mic or sound, the menu bar icon turns into a warning and an alert brings the fix.</p>
+          </div>
+          <div>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M9 14.5l2 2 4-4"/></svg>
+            <h3>It knows why a device is missing</h3>
+            <p>Not on USB at all, plugged in but not working, or a Bluetooth device that isn’t connected. Each one gets a different first thing to try.</p>
+          </div>
+          <div>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.8"/></svg>
+            <h3>It keeps everything on your Mac</h3>
+            <p>No account and no analytics in the app. Previews run only while the panel is open, and nothing is recorded or uploaded.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta">
+      <div class="wrap">
+        <img src="/images/icon-192.webp" alt="" width="96" height="96">
+        <h2>Next call, skip “can you hear me?”</h2>
+        <div class="actions center">
+          <a class="pill big" href="https://github.com/coreyhaines31/greenroom/releases/latest">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>Download Green Room free</a>
+        </div>
+        <p class="fineprint"><code>brew install --cask coreyhaines31/tap/greenroom</code></p>
+        <p class="fineprint">Free for macOS 14 or later. Try your own devices first in the browser: <a href="/mic-test">mic test</a>, <a href="/webcam-test">webcam test</a>, <a href="/speaker-test">speaker test</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="bx-family">
+      <div class="wrap">
+        <p class="bx-eyebrow">More free Mac apps</p>
+        <ul><li><a href="https://fuelgauge.app"><img src="/images/family/fuel.webp" alt="" width="56" height="56">Fuel Gauge</a></li><li><a href="https://spareformac.com"><img src="/images/family/spare.webp" alt="" width="56" height="56">Spare</a></li><li><a href="https://diskforecast.com"><img src="/images/family/disk.webp" alt="" width="56" height="56">Disk Forecast</a></li><li><a href="https://midnightoil.app"><img src="/images/family/oil.webp" alt="" width="56" height="56">Midnight Oil</a></li><li><a href="https://wifiorisp.com"><img src="/images/family/wifi.webp" alt="" width="56" height="56">WiFi or ISP</a></li><li><a href="/"><img src="/images/family/green.webp" alt="" width="56" height="56">Green Room</a></li><li><a href="https://onhandformac.com"><img src="/images/family/hand.webp" alt="" width="56" height="56">On Hand</a></li><li><a href="https://coatcheckformac.com"><img src="/images/family/coat.webp" alt="" width="56" height="56">Coat Check</a></li><li><a href="https://killcord.app"><img src="/images/family/kill.webp" alt="" width="56" height="56">Kill Cord</a></li><li><a href="https://exhibitaformac.com"><img src="/images/family/exhibit.webp" alt="" width="56" height="56">Exhibit A</a></li></ul>
+      </div>
+    </div>
+    <div class="bx-footer">
+    <div class="wrap">
+      <div class="footer-links">
+        <div><b>Free tests</b><a href="/mic-test">Microphone test</a><a href="/webcam-test">Webcam test</a><a href="/speaker-test">Speaker test</a><a href="/sound-test">Sound test</a><a href="/headphone-test">Headphone test</a><a href="/left-right-audio-test">Left/right audio test</a></div>
+        <div><b>Mac guides</b><a href="/mac-microphone-not-working">Mac microphone not working</a><a href="/mac-camera-not-working">Mac camera not working</a><a href="/how-to-test-microphone-on-mac">How to test your mic on a Mac</a><a href="/airpods-not-connecting-to-mac">AirPods not connecting to Mac</a><a href="/airpods-mic-not-working">AirPods mic not working</a><a href="/stop-airpods-switching-devices">Stop AirPods switching devices</a><a href="/continuity-camera-not-working">Continuity Camera not working</a><a href="/logitech-webcam-not-working">Logitech webcam not working</a><a href="/macbook-speakers-not-working">MacBook speakers not working</a><a href="/zoom-lighting">Lighting for Zoom calls</a></div>
+        <div><b>App fixes</b><a href="/fix/zoom-camera-not-working">Zoom camera not working</a><a href="/fix/teams-camera-not-working">Teams camera not working</a><a href="/fix/discord-mic-not-working">Discord mic not working</a><a href="/fix/google-meet-camera-not-working">Google Meet camera not working</a><a href="/fix/zoom-microphone-not-working">Zoom microphone not working</a><a href="/fix">Every app and device</a></div>
+        <div><b>Green Room</b><a href="/#how">How it works</a><a href="/#faq">Questions</a><a href="/soundsource-alternative">Green Room vs SoundSource</a><a href="/hold-calls">Hold calls during meetings</a><a href="https://github.com/coreyhaines31/greenroom/releases/latest">Download</a></div>
+      </div>
+      <span>© 2026 Corey Haines · Source available under <a href="https://github.com/coreyhaines31/greenroom/blob/main/LICENSE">FSL-1.1-MIT</a></span>
+      <span><a href="https://github.com/coreyhaines31/greenroom">GitHub</a> · <a href="https://github.com/coreyhaines31/greenroom/issues">Report a bug</a></span>
+    </div>
+    </div>
+  </footer>
+</body>
+</html>
