@@ -1,5 +1,5 @@
 // The /demo page: the homepage's menu bar panel, driven by sample devices instead of real ones.
-// It never asks for the camera or mic, never plays sound, and sends nothing anywhere.
+// It never asks for the camera or mic, never plays sound, and saves nothing.
 (() => {
   const root = document.getElementById("demo-panel");
   if (!root) return;
