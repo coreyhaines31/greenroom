@@ -19,6 +19,10 @@ Green Room runs on macOS 14 Sonoma and later, is signed and notarized by Apple, 
 - A `greenroom` command for Terminal and AI agents: `greenroom status --json` (exits 2 when something is wrong), `greenroom devices`, `greenroom use <setup>`.
 - Claude Desktop: the extension at https://github.com/coreyhaines31/greenroom/releases/latest/download/greenroom.mcpb gives Claude four read-only tools, `av_status` (with an optional recording check), `list_devices`, `device_history`, and `list_setups`, that run the same `greenroom` command. It needs the app installed, never turns on the camera or mic (so macOS doesn't ask Claude for camera or microphone access), can't switch devices, and leaves device IDs out of its answers.
 
+## Live demo
+
+- [Live demo](https://greenroomformac.com/demo): an interactive web copy of the menu bar panel on sample devices. Switch between ready, AirPods grabbing the sound, an unplugged USB mic, and a face that's too dark, and click the fixes. It never asks for camera or mic access.
+
 ## Free tests
 
 - [Microphone test](https://greenroomformac.com/mic-test): live level meter, then record five seconds and play it back, in the browser.
