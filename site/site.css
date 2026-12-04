@@ -747,3 +747,8 @@ section.article { padding: 48px 0 24px; }
 #demo-panel .acts { flex-wrap: wrap; }
 #demo-panel .db .row { display: block; padding: 5px 14px 5px 6px; }
 #demo-panel .db .row .sb { display: block; text-align: left; padding-left: 13px; margin-top: 1px; }
+
+/* Eight nav items: keep each on one line and tighten before the phone breakpoint */
+.nav nav a, .nav summary { white-space: nowrap; }
+@media (max-width: 1020px) { .nav nav { gap: 14px; font-size: 14px; } .nav summary { font-size: 14px; } }
+@media (max-width: 860px) { .nav nav a[href="#agent"], .nav nav a[href="#faq"] { display: none; } }
