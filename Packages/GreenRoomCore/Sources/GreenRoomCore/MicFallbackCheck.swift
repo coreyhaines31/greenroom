@@ -27,6 +27,10 @@ public struct MicFallbackCheck {
             return result
         }
         guard now - lastSignal >= duration else { return result }
+        if result == .fallbackUnavailable, fallbackHasSignal == true {
+            result = .ready
+            return result
+        }
         guard result == .monitoring || result == .checkingFallback else { return result }
         guard fallbackAvailable else { result = .noFallback; return result }
         if checkingSince == nil { checkingSince = now }

@@ -45,9 +45,18 @@ struct MicFallbackCheckTests {
             check.observe(sourceHasSignal: false, fallbackHasSignal: signal, fallbackAvailable: true, now: 4)
             #expect(check.observe(sourceHasSignal: false, fallbackHasSignal: signal,
                                   fallbackAvailable: true, now: 8) == .fallbackUnavailable)
-            #expect(check.observe(sourceHasSignal: false, fallbackHasSignal: true,
+            #expect(check.observe(sourceHasSignal: false, fallbackHasSignal: signal,
                                   fallbackAvailable: true, now: 9) == .fallbackUnavailable)
         }
+    }
+
+    @Test func fallbackCanRecoverWhileTheCameraStaysOff() {
+        var check = MicFallbackCheck(started: 0)
+        check.observe(sourceHasSignal: false, fallbackHasSignal: nil, fallbackAvailable: true, now: 4)
+        #expect(check.observe(sourceHasSignal: false, fallbackHasSignal: false,
+                              fallbackAvailable: true, now: 8) == .fallbackUnavailable)
+        #expect(check.observe(sourceHasSignal: false, fallbackHasSignal: true,
+                              fallbackAvailable: true, now: 20) == .ready)
     }
 
     @Test func missingFallbackReportsOnceUntilSourceRecovers() {
