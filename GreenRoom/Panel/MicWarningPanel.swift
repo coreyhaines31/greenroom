@@ -18,10 +18,22 @@ final class MicWarningPanel {
         _ content: MicWarningContent,
         switchMic: @escaping () -> Void, dismiss: @escaping () -> Void, ignore: @escaping () -> Void
     ) {
-        close()
         let view = MicWarningView(device: content.device, app: content.app, result: content.result,
                                   fallback: content.fallback,
                                   switchMic: switchMic, dismiss: dismiss, ignore: ignore)
+        present(view)
+    }
+
+    func showFallback(
+        from source: Device, to fallback: Device?, failure: String?, restored: Bool = false,
+        dismiss: @escaping () -> Void
+    ) {
+        present(MicFallbackNotice(source: source, fallback: fallback, failure: failure, restored: restored,
+                                  dismiss: dismiss))
+    }
+
+    private func present(_ view: some View) {
+        close()
         let panel = NSPanel(contentRect: .zero, styleMask: [.titled, .nonactivatingPanel],
                             backing: .buffered, defer: false)
         panel.title = "Green Room · Microphone check"
