@@ -6,6 +6,7 @@ import Observation
 @MainActor
 @Observable
 final class MicWatch {
+    let fallback: MicFallbackWatch
     private(set) var isEnabled = UserDefaults.standard.bool(forKey: "checkMicOnUse")
     private(set) var status = "Checks briefly when another app opens a mic. Audio is never saved."
     /// Mic access was refused, so the section offers the Privacy pane.
@@ -26,6 +27,7 @@ final class MicWatch {
 
     init(monitor: DeviceMonitor) {
         self.monitor = monitor
+        fallback = MicFallbackWatch(monitor: monitor)
     }
 
     func setEnabled(_ enabled: Bool) async {
@@ -42,6 +44,7 @@ final class MicWatch {
 
     func start() {
         stop()
+        fallback.start()
         guard isEnabled, Self.isSupported else { return }
         timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.tick() }
@@ -52,6 +55,7 @@ final class MicWatch {
     }
 
     func stop() {
+        fallback.stop()
         timer?.invalidate()
         timer = nil
         reset()
@@ -112,6 +116,7 @@ final class MicWatch {
     private func showWarning(_ snapshot: Snapshot) {
         let problems = sessions.checks.filter {
             ($0.value.result == .silent || $0.value.result == .unavailable) && !dismissed.contains($0.key)
+                && !fallback.handles($0.key.deviceID)
         }
         if let shown, problems[shown] != nil { return }
         guard let use = problems.keys.sorted(by: { ($0.app ?? "", $0.deviceID) < ($1.app ?? "", $1.deviceID) }).first,
