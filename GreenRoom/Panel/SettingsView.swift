@@ -104,7 +104,8 @@ struct SettingsView: View {
                 } header: {
                     Text("Ignored apps")
                 } footer: {
-                    Text("Ignored apps don't show as live on a device and never trigger a warning.")
+                    Text("Ignored apps don't show as live or trigger startup warnings. "
+                         + "Automatic microphone fallback checks the default input independently.")
                 }
             }
             Section("Updates") {
