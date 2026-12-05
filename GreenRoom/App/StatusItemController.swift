@@ -163,6 +163,10 @@ enum StatusGlyph: CaseIterable {
         case .problem: NSImage(systemSymbolName: "exclamationmark.triangle.fill", accessibilityDescription: nil)
         }
         guard let image = image?.copy() as? NSImage else { return NSImage() }
+        switch self {
+        case .idle, .ready: image.size = NSSize(width: 18, height: 18)
+        case .problem: break
+        }
         image.isTemplate = true
         return image
     }
