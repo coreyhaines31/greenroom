@@ -33,6 +33,7 @@ final class KeepSetup {
             exempt: exempt.union(monitor.chosenRecently(within: Takeover.window))
         )
         for takeover in takeovers {
+            if takeover.kind == .microphone, monitor.isMicFallbackProtected { continue }
             monitor.select(takeover.restore, byYou: false)
             // Only say we switched back if it worked.
             if monitor.snapshot.active(takeover.kind)?.id == takeover.restore.id {

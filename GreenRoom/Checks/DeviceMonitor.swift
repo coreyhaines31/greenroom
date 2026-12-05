@@ -17,6 +17,13 @@ final class DeviceMonitor {
     private(set) var priorities = DevicePriorities.load(.standard)
     /// Connected devices under the names macOS gives them, for renaming.
     private(set) var systemDevices: [Device] = []
+    private(set) var micFallback = MicFallbackRoute.load(.standard) {
+        didSet { MicFallbackRoute.save(micFallback, to: .standard) }
+    }
+
+    var isMicFallbackProtected: Bool {
+        micFallback?.isActive(in: snapshot) ?? false
+    }
 
     /// Apps whose device use never counts as a problem, like a recorder that's always listening.
     private(set) var ignoredApps = Set(UserDefaults.standard.stringArray(forKey: "ignoredApps") ?? [])
@@ -112,6 +119,7 @@ final class DeviceMonitor {
         usbProducts = USBDevices.productNames()
         micProblem = latest.active(.microphone).flatMap(AudioHardware.micProblem)
         snapshot = latest
+        if let micFallback, !micFallback.isActive(in: snapshot) { self.micFallback = nil }
         remembered = MacAudioMemory.remembered()
         let lastEvent = history.events.last?.id
         recordHistory()
@@ -223,6 +231,7 @@ final class DeviceMonitor {
 
     /// Switching back for Keep my setup isn't a choice of yours, so it skips the bookkeeping.
     func select(_ device: Device, byYou: Bool = true) {
+        if byYou, device.kind == .microphone { micFallback = nil }
         if byYou { chosenByYou[device.id] = .now }
         switchFailure = nil
         if device.kind == .camera {
@@ -255,6 +264,7 @@ final class DeviceMonitor {
 
     /// Makes the setup's connected mic, speaker, and camera the ones in use.
     func apply(_ setup: Setup) {
+        micFallback = nil
         var refused: [String] = []
         for device in setup.devices.values {
             if let connected = snapshot.device(device.id, kind: device.kind) {
@@ -293,6 +303,27 @@ final class DeviceMonitor {
         snapshot.active(.camera)
             ?? setup?.devices[.camera].flatMap { saved in snapshot.devices(.camera).first { $0.id == saved.id } }
             ?? snapshot.devices(.camera).first
+    }
+}
+
+extension DeviceMonitor {
+    func selectMicFallback(from source: Device, to fallback: Device) -> Bool {
+        guard AudioHardware.defaultDevice(.microphone)?.id == source.id,
+              snapshot.contains(fallback.id, kind: .microphone) else { return false }
+        micFallback = MicFallbackRoute(sourceID: source.id, fallbackID: fallback.id)
+        select(fallback, byYou: false)
+        refresh(force: true)
+        return snapshot.active(.microphone)?.id == fallback.id
+    }
+
+    func cancelMicFallback() { micFallback = nil }
+
+    func restoreMicFallback(to source: Device) -> Bool {
+        guard let route = micFallback, route.sourceID == source.id,
+              AudioHardware.defaultDevice(.microphone)?.id == route.fallbackID else { return false }
+        select(source, byYou: false)
+        refresh(force: true)
+        return snapshot.active(.microphone)?.id == source.id
     }
 }
 

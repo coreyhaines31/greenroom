@@ -4,13 +4,17 @@ import Testing
 
 struct InputTapTests {
     func level(of samples: [Float32]) -> Float {
+        sample(of: samples)?.level ?? 0
+    }
+
+    func sample(of samples: [Float32]) -> InputTap.Sample? {
         var samples = samples
         return samples.withUnsafeMutableBytes { bytes in
             var list = AudioBufferList(
                 mNumberBuffers: 1,
                 mBuffers: AudioBuffer(mNumberChannels: 1, mDataByteSize: UInt32(bytes.count), mData: bytes.baseAddress)
             )
-            return InputTap.level(&list)
+            return InputTap.sample(&list)
         }
     }
 
@@ -30,5 +34,19 @@ struct InputTapTests {
 
     @Test func emptyBufferReadsZero() {
         #expect(level(of: []) == 0)
+        #expect(sample(of: []) == nil)
+    }
+
+    @Test func quietRoomStillHasASignalBelowTheMeterFloor() {
+        let quiet = sample(of: Array(repeating: 0.000_001, count: 512))
+        #expect(quiet?.level == 0)
+        #expect(quiet?.hasSignal == true)
+        #expect(sample(of: Array(repeating: 0, count: 512))?.hasSignal == false)
+    }
+
+    @Test func invalidFramesAreNotEvidenceOfAWorkingMicrophone() {
+        #expect(sample(of: [.nan, .infinity]) == nil)
+        #expect(sample(of: [.nan, 0])?.hasSignal == false)
+        #expect(sample(of: [.nan, 0.01])?.hasSignal == true)
     }
 }

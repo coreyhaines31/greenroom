@@ -18,6 +18,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private lazy var hotKey = HotKey { [weak self] in self?.statusItemController?.toggle(pinned: false) }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        #if DEBUG
+        if MicFallbackSample.runIfRequested() { return }
+        #endif
         PanelFont.register()
         // Before the first refresh records today: no history and no setups means a new install.
         let isNewUser = monitor.history.appDays.isEmpty && monitor.setups.isEmpty
