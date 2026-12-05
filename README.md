@@ -38,7 +38,7 @@ Otherwise, download and install the signed DMG:
 Then open it with: open -a "Green Room"
 It's a menu bar app with no Dock icon. Tell me to look for the small lens
 icon near the clock, and that macOS will ask for camera and microphone access
-the first time I open the panel (live previews run while the panel is open; optional microphone startup checks also briefly read audio levels).
+the first time I open the panel (live previews run while the panel is open; optional microphone startup checks briefly read audio levels, and automatic mic fallback keeps checking continuously when enabled).
 Finally, run `greenroom status` (Homebrew puts it on the PATH; otherwise it's
 "/Applications/Green Room.app/Contents/MacOS/greenroom") and tell me what it says.
 Last, ask me whether future agent sessions should know about Green Room. Only if I
@@ -49,7 +49,7 @@ say yes, append this to your own global instructions file (~/.claude/CLAUDE.md f
 ## Using it
 
 1. **A welcome window opens the first time.** It proposes your usual devices from what you've used, so saving your setup is one click, and offers the alerts, Keep my setup, calendar checks, and open at login in one place.
-2. **Click the lens icon** in the menu bar, or press **⌃⌥⌘G** from anywhere. The first time, macOS asks for camera and microphone access. Live previews run while the panel is open. Optional microphone startup checks also briefly read audio levels when another app opens a mic. Nothing is saved or sent anywhere.
+2. **Click the lens icon** in the menu bar, or press **⌃⌥⌘G** from anywhere. The first time, macOS asks for camera and microphone access. Live previews run while the panel is open. Optional microphone startup checks briefly read audio levels when another app opens a mic; automatic mic fallback keeps checking continuously when enabled. Nothing is saved or sent anywhere.
 3. **Pick your devices.** Choosing a mic or speaker makes it the Mac's default, the same as System Settings › Sound. Choosing a camera sets the one macOS suggests to apps; Zoom and Meet keep their own camera setting.
 4. **Check them.** Watch the preview, talk and watch the meter move, and click **Test** to hear a tone on the left, then the right.
 5. **Click Save as my setup.** From then on the icon turns into a warning when your setup doesn't match, and the panel says what's wrong.
@@ -102,11 +102,17 @@ Turn on **Switch back when AirPods take over** in Settings (gear menu › Settin
 
 ## Before you dictate
 
+Enable **Settings › Microphone check › Automatically switch to a working mic** to keep a working default input when your camera is off. This opt-in check runs continuously, including before dictation starts. After four seconds of all-zero or missing audio (ten for Bluetooth), Green Room opens your Mac's built-in mic and verifies that it has a signal before switching. Verification can take up to four more seconds. A quiet room's background signal counts as working audio, even below the level meter's floor.
+
+A notice tells you what switched without taking keyboard focus, even during Focus. Green Room continues checking the original input and switches back after its signal has returned steadily for two seconds, with another notice. It remembers the original input across restarts and reconnects. Device priorities and Keep my setup leave the fallback alone while waiting for recovery. Choosing another microphone yourself, applying a setup, or disabling automatic fallback ends this recovery route.
+
+Automatic fallback requires microphone permission and keeps the microphone indicator on. Bluetooth inputs may stay at call quality. It checks the Mac's default input independently of ignored apps; it cannot change an app's own fixed input. Restart dictation after a switch if needed, and update the input inside apps that select their own mic. Hidden built-in inputs are not used. If no built-in mic is available or its audio cannot be verified, Green Room leaves the default unchanged and shows a warning. Constant nonzero device noise cannot be distinguished from a working microphone. No audio is saved or sent anywhere.
+
 Enable **Settings › Microphone check › Warn when an app starts with a silent mic**. Green Room checks the microphone an app actually opens, including dictation apps such as Monologue, Codex, and Claude. It samples audio levels for up to four seconds (ten for Bluetooth), stopping early if sound arrives. A camera-connected mic can still appear connected when the camera is off; this checks for audio, not just a connection.
 
 If no sound arrives, a small warning appears without taking keyboard focus, even during Do Not Disturb. It suggests checking the camera's power, mute switch, and gain, and offers your Mac's built-in microphone as the default when available. Restart dictation after switching; apps with their own mic setting may need that changed too. If Green Room cannot read the device, it reports that instead of declaring it ready.
 
-This is an opt-in startup check, not continuous monitoring. It requires macOS 14.2+ and microphone permission. A quiet pause can trigger a warning. An app that keeps its mic open gets one check until it releases it; restarting dictation inside such an app may not trigger another check. Ignored apps are skipped. Sound detection cannot verify transcription, the app's selected channel, or an app's internal mute. No audio is saved or sent anywhere.
+The warning-only option is an opt-in startup check. It requires macOS 14.2+ and microphone permission. A quiet pause can trigger a warning. An app that keeps its mic open gets one check until it releases it; restarting dictation inside such an app may not trigger another check. Ignored apps are skipped. Automatic fallback handles warnings for the default input while enabled. Sound detection cannot verify transcription, the app's selected channel, or an app's internal mute. No audio is saved or sent anywhere.
 
 ## Before you record
 
@@ -185,7 +191,7 @@ The extension runs the `greenroom` tool from your installed Green Room app, so i
 ## Privacy
 
 - **No analytics, no account, no network.** Green Room never connects to the internet except to check for updates.
-- **Camera and mic previews** run while the panel or Record Preview is open. Opt-in microphone startup checks briefly read audio levels when another app opens a mic. Hear Yourself holds its short playback recording only in memory; nothing is saved.
+- **Camera and mic previews** run while the panel or Record Preview is open. Opt-in microphone startup checks briefly read audio levels when another app opens a mic. Opt-in automatic mic fallback continuously checks the default input and monitors the original input for recovery after a switch. The microphone indicator stays on while automatic fallback is enabled. Hear Yourself holds its short playback recording only in memory; nothing is saved.
 - **History** stays on your Mac, in `~/Library/Application Support/Green Room/`.
 
 ## Build it yourself
