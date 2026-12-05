@@ -119,7 +119,7 @@ final class DeviceMonitor {
         usbProducts = USBDevices.productNames()
         micProblem = latest.active(.microphone).flatMap(AudioHardware.micProblem)
         snapshot = latest
-        if !isMicFallbackProtected { micFallback = nil }
+        if let micFallback, !micFallback.isActive(in: snapshot) { self.micFallback = nil }
         remembered = MacAudioMemory.remembered()
         let lastEvent = history.events.last?.id
         recordHistory()
@@ -242,23 +242,6 @@ final class DeviceMonitor {
         refresh()
     }
 
-    func selectMicFallback(from source: Device, to fallback: Device) -> Bool {
-        guard AudioHardware.defaultDevice(.microphone)?.id == source.id,
-              snapshot.contains(fallback.id, kind: .microphone) else { return false }
-        micFallback = MicFallbackRoute(sourceID: source.id, fallbackID: fallback.id)
-        select(fallback, byYou: false)
-        refresh(force: true)
-        return snapshot.active(.microphone)?.id == fallback.id
-    }
-
-    func restoreMicFallback(to source: Device) -> Bool {
-        guard let route = micFallback, route.sourceID == source.id,
-              AudioHardware.defaultDevice(.microphone)?.id == route.fallbackID else { return false }
-        select(source, byYou: false)
-        refresh(force: true)
-        return snapshot.active(.microphone)?.id == source.id
-    }
-
     /// The first save takes the proposal from history. After that it updates the setup that
     /// fits to what's in use now.
     func saveSetup() {
@@ -320,6 +303,27 @@ final class DeviceMonitor {
         snapshot.active(.camera)
             ?? setup?.devices[.camera].flatMap { saved in snapshot.devices(.camera).first { $0.id == saved.id } }
             ?? snapshot.devices(.camera).first
+    }
+}
+
+extension DeviceMonitor {
+    func selectMicFallback(from source: Device, to fallback: Device) -> Bool {
+        guard AudioHardware.defaultDevice(.microphone)?.id == source.id,
+              snapshot.contains(fallback.id, kind: .microphone) else { return false }
+        micFallback = MicFallbackRoute(sourceID: source.id, fallbackID: fallback.id)
+        select(fallback, byYou: false)
+        refresh(force: true)
+        return snapshot.active(.microphone)?.id == fallback.id
+    }
+
+    func cancelMicFallback() { micFallback = nil }
+
+    func restoreMicFallback(to source: Device) -> Bool {
+        guard let route = micFallback, route.sourceID == source.id,
+              AudioHardware.defaultDevice(.microphone)?.id == route.fallbackID else { return false }
+        select(source, byYou: false)
+        refresh(force: true)
+        return snapshot.active(.microphone)?.id == source.id
     }
 }
 
