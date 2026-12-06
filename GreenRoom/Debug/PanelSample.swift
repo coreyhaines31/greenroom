@@ -61,8 +61,9 @@ enum PanelSample {
                 (dark ? NSColor(white: 0.12, alpha: 1) : NSColor(white: 0.9, alpha: 1)).setFill()
                 NSRect(x: 0, y: y, width: size.width, height: height).fill()
                 for (index, glyph) in images.enumerated() {
-                    let rect = NSRect(x: Double(index) * cell + (cell - 18) / 2, y: y + (height - 18) / 2,
-                                      width: 18, height: 18)
+                    let rect = NSRect(x: Double(index) * cell + (cell - glyph.size.width) / 2,
+                                      y: y + (height - glyph.size.height) / 2,
+                                      width: glyph.size.width, height: glyph.size.height)
                     let tinted = NSImage(size: rect.size, flipped: false) { bounds in
                         glyph.draw(in: bounds)
                         (dark ? NSColor.white : NSColor.black).set()
