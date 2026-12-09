@@ -2,7 +2,7 @@
 
 > Green Room is a free, source-available macOS menu bar app that checks your camera, microphone, and speakers before calls and recordings, shows which app is really using each device, and tells you why a device is missing. The website also has free in-browser microphone, webcam, and speaker tests.
 
-Green Room runs on macOS 14 Sonoma and later, is signed and notarized by Apple, has no account and no analytics in the app, and never records or uploads audio or video. Install with `brew install --cask coreyhaines31/tap/greenroom` or from https://github.com/coreyhaines31/greenroom/releases/latest.
+Green Room runs on macOS 14 Sonoma and later, is signed and notarized by Apple, has no account and no analytics in the app, and never records or uploads audio or video. Install with `brew install --cask coreyhaines31/tap/greenroom` or download https://github.com/coreyhaines31/greenroom/releases/latest/download/GreenRoom.dmg.
 
 ## What it does
 
