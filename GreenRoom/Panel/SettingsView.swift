@@ -49,6 +49,7 @@ struct SettingsView: View {
             }
             MicWatchSection(watch: micWatch)
             HoldCallsSection(hold: holdCalls)
+            TakeSettingsSection()
             Section("Setups") {
                 if monitor.setups.isEmpty {
                     Text("No setups yet. Save one from the panel.").foregroundStyle(.secondary)
