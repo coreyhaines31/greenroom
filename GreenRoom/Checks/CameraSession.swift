@@ -67,6 +67,13 @@ final class CameraSession {
         }
     }
 
+    /// The newest measured frame, if it was taken after `time`, for tuning lights. About one
+    /// frame a second is measured while the preview runs, so this is nil until the next one.
+    func reading(after time: Date) -> FrameAnalyzer.Reading? {
+        guard running, let reading = analyzer?.latest, reading.time > time else { return nil }
+        return reading
+    }
+
     /// How the picture is shown, for framing advice. The panel is upright and mirrored; the
     /// record preview sets its own turn and mirror while it's open.
     func setOrientation(_ orientation: PictureOrientation) {
