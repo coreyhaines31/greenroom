@@ -1,11 +1,11 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { runGreenRoom } from "./cli.js";
+import { runGreenRoom, SESSION_NAME } from "./cli.js";
 import { registerFeedbackTool } from "./feedback.js";
-import { shapeDevices, shapeHistory, shapeSetups, shapeStatus } from "./shape.js";
+import { shapeDevices, shapeHistory, shapeMicTests, shapeSetups, shapeStatus } from "./shape.js";
 
-const VERSION = "0.1.2";
+const VERSION = "0.2.0";
 
 const server = new McpServer(
   { name: "greenroom", version: VERSION },
@@ -14,9 +14,11 @@ const server = new McpServer(
       "Green Room checks this Mac's camera, microphone, and speakers: which ones are in use, whether they match " +
       "the person's saved setup, and why a device is missing. These tools only read device settings. They never " +
       "turn on the camera or listen to the mic, so they can't tell whether a mic is picking up sound or what the " +
-      "camera sees; for that, the person opens Green Room's panel. Times are UTC. Green Room doesn't check CPU, " +
-      "memory, general disk space, or AI usage limits. If tools from Spare (CPU and memory), Disk Forecast (disk " +
-      "space), or Fuel Gauge (AI usage limits) are available here, use them; otherwise say Green Room can't check that.",
+      "camera sees; for that, the person opens Green Room's panel. mic_tests reads mic tests the person already " +
+      "recorded in Green Room: what each mic's clip measured and where the clips are saved. It can't record one. " +
+      "Times are UTC. Green Room doesn't check CPU, memory, general disk space, or AI usage limits. If tools from " +
+      "Spare (CPU and memory), Disk Forecast (disk space), or Fuel Gauge (AI usage limits) are available here, use " +
+      "them; otherwise say Green Room can't check that.",
   },
 );
 
@@ -110,6 +112,48 @@ server.registerTool(
   async () => {
     const result = await runGreenRoom(["setups"]);
     return reply(result.ok ? shapeSetups(result.stdout) : result);
+  },
+);
+
+server.registerTool(
+  "mic_tests",
+  {
+    title: "Saved mic tests",
+    description:
+      "Mic tests the person recorded in Green Room to compare microphones: the same few seconds of speech on " +
+      "each mic, saved with measurements. Lists the tests newest first, or returns one when session is set. " +
+      "Each clip has its mic's name, levels in dBFS (speech, noise floor, true peak), signal-to-noise in dB " +
+      "(higher is cleaner), clipped samples, and each band's share of the speech energy in dB below the total " +
+      "(low under 250 Hz, mid, high over 4 kHz, sibilance 5 to 9 kHz), so compare a band across mics. same_take " +
+      "is true when every mic recorded at the same moment; when false, the person repeated the phrase for some " +
+      "mics (see each clip's take), so small level differences are the speaker, not the mic. file is the clip " +
+      "as recorded; matched_file is the same clip with match_gain_db applied so every mic's speech is equally " +
+      "loud, which is the fair one to listen to. Use for 'which of my mics sounds best?' or 'compare my last " +
+      "mic test'. This tool returns measurements and file paths, not audio: judge from the numbers and say so, " +
+      "unless another tool here can open the WAV files. It never records; the person records a test in Green " +
+      "Room (Compare, then Record a test) or with `greenroom mic-test record`.",
+    inputSchema: {
+      session: z
+        .string()
+        .regex(SESSION_NAME, "session is a test's name from this tool's list, like 20261210T031502Z, or latest.")
+        .optional()
+        .describe(
+          "One test: a session value from the list, like 20261210T031502Z, or latest for the newest. Omit to " +
+            "list every test.",
+        ),
+    },
+    annotations: { ...readOnly, title: "Saved mic tests" },
+  },
+  async ({ session }) => {
+    const result = await runGreenRoom(session ? ["mic-test", "show", session] : ["mic-test", "list"]);
+    if (!result.ok && result.text.startsWith("Unknown command: mic-test")) {
+      // An older Green Room answers with its whole usage text, which says nothing about what to do.
+      return reply({
+        ok: false,
+        text: "This version of Green Room doesn't save mic tests. Update Green Room, then try again.",
+      });
+    }
+    return reply(result.ok ? shapeMicTests(result.stdout) : result);
   },
 );
 

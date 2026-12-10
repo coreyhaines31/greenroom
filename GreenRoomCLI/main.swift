@@ -15,30 +15,26 @@ let usage = """
       setups     Your saved setups, and which one fits what's plugged in
       use NAME   Switch the Mac's mic and speaker to a setup's devices
 
+      lights     Elgato lights on your network. `lights set` changes one; `lights tune` adjusts
+                 one while watching your face through the camera
+      shot       Measures one camera frame: brightness, face exposure, color cast, and framing
+      camera     A USB webcam's own exposure, white balance, and gain. `camera set` changes them
+      take       `take record --seconds N` records a take and checks it; `take evaluate FILE`
+                 checks a recording you already have
+      mic-test   `mic-test record` records every mic at once to compare them; `mic-test list`
+                 and `mic-test show` read saved tests
+
     """
 
 let json = CommandLine.arguments.contains("--json")
 let arguments = CommandLine.arguments.dropFirst().filter { $0 != "--json" }
 
-func option(_ name: String, in arguments: [String]) -> String? {
-    guard let index = arguments.firstIndex(of: name), index + 1 < arguments.count else { return nil }
-    return arguments[index + 1]
-}
-
-func printJSON<T: Encodable>(_ value: T) {
-    if let text = JSONOutput.string(value) { print(text) }
-}
-
-func fail(_ message: String) -> Never {
-    FileHandle.standardError.write(Data((message + "\n").utf8))
-    exit(1)
-}
-
 let appDefaults = UserDefaults(suiteName: Storage.defaultsDomain)
 let ignoredApps = Set(appDefaults?.stringArray(forKey: "ignoredApps") ?? [])
+let names = appDefaults.map(DeviceNames.load) ?? DeviceNames()
 let current = CurrentDevices(
     scanned: DeviceScanner.snapshot(), setups: appDefaults.map { Storage.loadSetups($0, repair: false) } ?? [],
-    names: appDefaults.map(DeviceNames.load) ?? DeviceNames(), ignoredApps: ignoredApps
+    names: names, ignoredApps: ignoredApps
 )
 let snapshot = current.snapshot
 // Read-only: the command never moves or rewrites the app's data, even when it can't read it.
@@ -196,6 +192,23 @@ case "use":
         if let camera = chosen.devices[.camera] { print("  Pick \(camera.name) as the camera in your call app.") }
     }
     exit(missing.isEmpty && !switched.isEmpty ? 0 : 2)
+
+case "lights":
+    await LightsCommand.run(Array(arguments.dropFirst()), json: json)
+
+case "shot":
+    await ShotCommand.run(
+        Array(arguments.dropFirst()), json: json, camera: snapshot.active(.camera) ?? snapshot.devices(.camera).first
+    )
+
+case "camera":
+    CameraCommand.run(Array(arguments.dropFirst()), json: json)
+
+case "take":
+    await TakeCommand.run(Array(arguments.dropFirst()), json: json, snapshot: snapshot)
+
+case "mic-test":
+    await MicTestCommand.run(Array(arguments.dropFirst()), json: json, snapshot: snapshot, names: names)
 
 case "--version", "-v":
     print(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev")

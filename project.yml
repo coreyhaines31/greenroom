@@ -52,8 +52,11 @@ targets:
         LSUIElement: true
         LSApplicationCategoryType: public.app-category.utilities
         NSHumanReadableCopyright: Copyright © 2026 Corey Haines. FSL-1.1-MIT.
-        NSCameraUsageDescription: Green Room shows a live preview so you can check your camera before a call. Video never leaves your Mac and is never saved.
-        NSMicrophoneUsageDescription: Green Room shows microphone levels, can briefly check a mic when an app opens it, and can continuously check for signal loss and recovery when automatic mic fallback is enabled. Audio never leaves your Mac and is never saved.
+        NSCameraUsageDescription: Green Room shows a live preview so you can check your camera before a call. Video never leaves your Mac, and is saved only when you record a take.
+        NSMicrophoneUsageDescription: Green Room shows microphone levels, can briefly check a mic when an app opens it, and can continuously check for signal loss and recovery when automatic mic fallback is enabled. Audio never leaves your Mac, and is saved only when you record a take or a mic test.
+        NSLocalNetworkUsageDescription: Green Room looks for Elgato lights on your network when you click Tune my lights or run the greenroom lights command, so it can adjust them.
+        NSBonjourServices:
+          - _elg._tcp
         NSCalendarsFullAccessUsageDescription: Green Room checks your devices before calendar calls and can hold notifications during them. It reads event times and video-call links and never changes your calendar.
         SUFeedURL: https://github.com/coreyhaines31/greenroom/releases/latest/download/appcast.xml
         SUPublicEDKey: 5MTMTktA0NUipG5n3iJy+27VbXN9uKgO2BbCgK8yUKU=
@@ -70,6 +73,13 @@ targets:
     sources: [GreenRoomCLI]
     dependencies:
       - package: GreenRoomCore
+    # `shot`, `take record`, and `mic-test record` open the camera and mics, which the hardened
+    # runtime only allows with these.
+    entitlements:
+      path: GreenRoomCLI/GreenRoomCLI.entitlements
+      properties:
+        com.apple.security.device.camera: true
+        com.apple.security.device.audio-input: true
     settings:
       base:
         PRODUCT_NAME: greenroom
@@ -78,6 +88,10 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         CREATE_INFOPLIST_SECTION_IN_BINARY: YES
         INFOPLIST_KEY_CFBundleShortVersionString: $(MARKETING_VERSION)
+        # macOS asks on behalf of Terminal or the agent's app; these show when the command itself is asked for.
+        INFOPLIST_KEY_NSCameraUsageDescription: The greenroom command measures one camera frame for `shot` and `lights tune`, and records video only for `take record`.
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: The greenroom command records audio only for `take record` and `mic-test record`.
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: The greenroom command looks for Elgato lights on your network for `lights`.
 schemes:
   GreenRoom:
     build:

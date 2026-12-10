@@ -30,7 +30,7 @@ cd mcpb && npm ci && npm run lint
 
 - When the extension changes, bump `version` in all three places: `mcpb/manifest.json`, `mcpb/package.json`, and `VERSION` in `mcpb/src/index.ts`.
 - `greenroom status` exits 0 when ready and 2 when something needs fixing (see README, Command line). Scripts and agents rely on this and on the `--json` shape, so don't change either without the owner.
-- The extension must stay read-only: `use` is kept out of the allowlist in `mcpb/src/cli.ts` on purpose.
-- Keep the privacy promises in README.md (Privacy): no analytics or account in the app, no network except update checks, Hear Yourself audio kept only in memory, and history kept on the Mac. The extension leaves device IDs out of its answers.
+- The extension must stay read-only: `use`, `lights`, `camera`, `take`, and `mic-test record` are kept out of the allowlist in `mcpb/src/cli.ts` on purpose. It never records or listens.
+- Keep the privacy promises in README.md (Privacy): no analytics or account in the app, no internet except update checks, Hear Yourself audio kept only in memory, and history kept on the Mac. The local network is used only for Elgato lights and OBS on this Mac, and audio or video is saved only for a take or a mic test, each only when the person asks. The extension leaves device IDs out of its answers.
 - Never run `Scripts/release.sh`, sign, notarize, tag, publish, or touch the Sparkle appcast without the owner. Sparkle pushes each release to every install.
 - Branches: work on `cf/feature/<issue>-<name>` or `cf/fix/<issue>-<name>` from `cf/development`, and open PRs into `cf/development`. Don't commit to `main`.

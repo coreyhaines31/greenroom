@@ -64,6 +64,12 @@ Save more than one setup, like **Desk**, **Studio**, and **Travel**, from the Se
 
 Click **Compare** next to the microphone picker to see a live level for every mic at once. Talk, and the one that's hearing you moves; click it to switch. Bluetooth headsets and iPhone mics say **Switch to test** instead, because just opening their mic drops AirPods to call quality or wakes your phone. The mics are only open while the list is showing.
 
+**Which mic sounds better:** with Compare open, click **Record a test** and say a sentence or two. Every mic records the same ten seconds at once, and Green Room saves each clip with its measurements: voice level, noise floor, clipping, and how much low, mid, high, and sibilant sound it picked up. **Reveal for AI** opens the test's folder in Finder. It holds each clip, a level-matched copy of each (louder tends to sound better, so these are equally loud), and a ready-to-paste `ai-prompt.md`. Drag the matched clips and the prompt into ChatGPT, Gemini, or Claude and ask which mic sounds better. Green Room itself sends nothing anywhere.
+
+Bluetooth headsets and iPhone mics are left out of a test unless one is the mic in use. It then records a second take, so you say the phrase again, and the test notes that the takes differ. Tests stay in `~/Library/Application Support/Green Room/Mic Tests/` until you delete them.
+
+[`Scripts/ask-ai-mic-compare.py`](Scripts/ask-ai-mic-compare.py) sends a test's matched clips and prompt to Gemini or OpenAI with your own API key and prints the answer. It is separate from the app, and it uploads recordings of your voice to that provider.
+
 ## Name your devices
 
 In **Settings › Devices**, rename anything from its ⋯ menu ("Lapel mic" instead of "USB Audio Device"), and the name shows everywhere: the panel, alerts, history, setups, and the `greenroom` command. **Hide from Lists** takes devices you never use, like virtual cameras, out of the pickers. A hidden device still shows while it's the one in use.
@@ -122,6 +128,20 @@ Open **Ready to record?** at the bottom of the panel, or run `greenroom status -
 
 Under the camera preview, Green Room also tells you about light and framing in one line: a covered lens, a dark room, a backlit face, or being off-center, too close, or too far. It looks at about one frame a second on your Mac and never keeps any.
 
+### Tune your lights
+
+In Record Preview, click **Tune my lights**. Green Room looks for Elgato Key Lights, Key Light Airs, and Ring Lights on your network, then adjusts one a step at a time while it watches your face in the preview: brightness first, until your face is well lit, then color temperature, until the color is neutral. Each change is listed as it's made. **Stop** ends it, and **Put lights back** returns each light to how it was.
+
+Nothing looks for lights until you click. The first time, macOS asks whether Green Room may find devices on your local network. If a light isn't found, type its address; Elgato's Control Center shows it.
+
+Tuning needs your face in the picture. A camera on auto exposure works against the light, so set the camera's exposure and white balance by hand first if you can. For a USB webcam, `greenroom camera` does that.
+
+### Record a take
+
+Click **Record a take** in Record Preview, talk, and click it again to stop. Green Room records the camera and mic to `~/Movies/Green Room/`, then scores the take out of 100 and says what to fix: peaks that clip, a voice that's too quiet, room noise, a dark or blown-out picture, a dark face. Nothing is recorded unless you click.
+
+To record with OBS instead, turn on **Settings › Takes › Record takes with OBS**, and in OBS turn on **Tools › WebSocket Server Settings › Enable WebSocket server**. If OBS asks for a password, save it in Settings (it's kept in your Keychain) or set `OBS_WEBSOCKET_PASSWORD`. Green Room only talks to OBS on this Mac (`ws://localhost:4455`). It can check MP4 and MOV recordings. macOS can't read OBS's MKV, so change **Settings › Output › Recording Format** in OBS, or use **File › Remux Recordings**.
+
 ## During a call
 
 Your Mac's default devices and what a call is really using can differ: Zoom and Meet keep their own device choices. Green Room shows the truth:
@@ -167,6 +187,23 @@ greenroom use Studio       # switch the mic and speaker to a setup
 greenroom status --recording   # adds camera format, mic quality, disk space, and power
 ```
 
+These set up a shot, and unlike the ones above they act: they open the camera or mics, change a light or the camera, or save a recording.
+
+```sh
+greenroom lights                        # Elgato lights on your network, and how each is set
+greenroom lights set all --brightness 40 --kelvin 4500   # or a light's name; --on and --off too
+greenroom lights tune                   # adjusts a light while watching your face through the camera
+greenroom shot                          # one camera frame: brightness, face exposure, color cast, framing
+greenroom camera                        # a USB webcam's own exposure, white balance, and gain
+greenroom camera set exposure-mode manual
+greenroom take record --seconds 10      # records a take, then scores it; --obs records with OBS
+greenroom take evaluate take.mp4        # scores a recording you already have
+greenroom mic-test record               # records every mic at once and saves the clips
+greenroom mic-test show latest          # a test's measurements, and where its clips are
+```
+
+`shot` keeps nothing. `lights tune` exits with 2 when it stops before your face is well lit. `lights` takes `--host` with a light's address when it isn't found on its own. `camera` works on USB webcams only, and what it sets applies in every app until the camera is unplugged. `mic-test record` leaves Bluetooth and iPhone mics out unless you name them with `--mics`. The first time, macOS asks for camera, microphone, or local network access, for Green Room or for your terminal app.
+
 Add `--json` to any of them. `status` exits with 2 when something needs fixing: something doesn't match your setup (a different device is selected, or one of the setup's devices isn't connected), the mic is muted or at zero volume in macOS, or a Bluetooth headset like AirPods is in call mode. With `--recording`, it also exits with 2 when something would spoil a recording. Usual devices that are missing but aren't in your setup are listed, but don't change the exit code. Homebrew links the command for you; from the DMG, link it once:
 
 ```sh
@@ -182,16 +219,23 @@ sudo ln -sf "/Applications/Green Room.app/Contents/MacOS/greenroom" /usr/local/b
 Before I record or join a call, or when I say my mic or camera isn't working, run `greenroom status --json` and tell me anything that doesn't match my setup, and why.
 ```
 
+An agent can also set up the shot. Ask it something like:
+
+```text
+Fix my lighting: run `greenroom shot --json`, change my Key Light with `greenroom lights set`, and repeat until faceBrightness is between 0.45 and 0.6 and the color cast is neutral. Then run `greenroom take record --seconds 10 --json` and tell me what to fix.
+```
+
 ### Use Green Room from Claude Desktop
 
 Download [`greenroom.mcpb`](https://github.com/coreyhaines31/greenroom/releases/latest/download/greenroom.mcpb) and double-click it (or drag it onto Claude Desktop) to install the Green Room extension. Then ask Claude things like *is my mic working?*, *am I ready for my call?*, *what cameras are plugged in?*, or *did my mic disconnect?*
 
-The extension runs the `greenroom` tool from your installed Green Room app, so install Green Room first. It only reads (`status`, `devices`, `history`, and `setups`); it can't switch devices, so `use` isn't available. It never turns on your camera or listens to your mic, so macOS doesn't ask Claude for camera or microphone access. Device IDs (including Bluetooth addresses) are left out of its answers.
+The extension runs the `greenroom` tool from your installed Green Room app, so install Green Room first. It only reads (`status`, `devices`, `history`, `setups`, and mic tests you already saved); it can't switch devices, change lights, or record, so `use`, `lights`, `camera`, `take`, and `mic-test record` aren't available. It never turns on your camera or listens to your mic, so macOS doesn't ask Claude for camera or microphone access. For a saved mic test it returns the measurements and where the clips are, not the sound. Device IDs (including Bluetooth addresses) are left out of its answers.
 
 ## Privacy
 
-- **No analytics, no account, no network.** Green Room never connects to the internet except to check for updates.
+- **No analytics, no account.** Green Room never connects to the internet except to check for updates. On your own network it talks to two things, and only when you ask: Elgato lights, when you click Tune my lights or run `greenroom lights`, and OBS on this Mac, when you record a take with OBS.
 - **Camera and mic previews** run while the panel or Record Preview is open. Opt-in microphone startup checks briefly read audio levels when another app opens a mic. Opt-in automatic mic fallback continuously checks the default input and monitors the original input for recovery after a switch. The microphone indicator stays on while automatic fallback is enabled. Hear Yourself holds its short playback recording only in memory; nothing is saved.
+- **Recordings are saved only when you ask.** Record a take saves a movie in `~/Movies/Green Room/`, and a mic test saves its clips in `~/Library/Application Support/Green Room/Mic Tests/`. They stay on your Mac until you delete them, and Green Room never uploads them.
 - **History** stays on your Mac, in `~/Library/Application Support/Green Room/`.
 
 ## Build it yourself

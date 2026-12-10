@@ -13,9 +13,10 @@ final class InputMeters {
     @ObservationIgnored private var timer: Timer?
 
     /// Opening a Bluetooth headset's mic drops it into call quality, and the iPhone mic wakes
-    /// the phone, so those get tested by switching to them instead.
+    /// the phone, so those get tested by switching to them instead. The mic test follows the
+    /// same rule, so it lives in one place.
     static func canMeter(_ device: Device) -> Bool {
-        device.transport != .bluetooth && device.transport != .continuity
+        device.isSafeToOpenUnasked
     }
 
     func start(_ devices: [Device]) {
