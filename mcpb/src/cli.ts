@@ -14,11 +14,35 @@ const APP_BINARY = "Contents/MacOS/greenroom";
 // The CLI reads Core Audio and the camera list without opening either, so it answers in about a second.
 const TIMEOUT_MS = 30_000;
 
-// Only these subcommands can ever be spawned. `use NAME` switches the Mac's mic and speaker, so it stays out.
-const ALLOWED_COMMANDS = new Set(["status", "devices", "history", "setups"]);
+// A saved mic test is named by its folder: a timestamp like 20261210T031502Z, or whatever the person renamed
+// it to. It must be one folder name: it can't start with a dash (a flag) or a dot, and can't hold a slash
+// (a path) or a control character.
+export const SESSION_NAME = /^[^-./\s\p{C}][^/\p{C}]{0,79}$/u;
+
+// Only these argument lists can ever be spawned, checked whole and not just by their first word.
+// `use NAME` switches the Mac's mic and speaker, and `mic-test record` opens the mics and saves audio, so both
+// stay out: the extension only reads.
+export function isAllowed(args: string[]): boolean {
+  const [command, ...rest] = args;
+  switch (command) {
+    case "status":
+      return rest.length === 0 || (rest.length === 1 && rest[0] === "--recording");
+    case "devices":
+    case "setups":
+      return rest.length === 0;
+    case "history":
+      return rest.length === 0 || (rest.length === 2 && rest[0] === "--limit" && /^[1-9]\d{0,2}$/.test(rest[1]));
+    case "mic-test":
+      if (rest.length === 1) return rest[0] === "list";
+      return rest.length === 2 && rest[0] === "show" && SESSION_NAME.test(rest[1]);
+    default:
+      return false;
+  }
+}
 
 // The CLI exits 0 on success, 2 when `status` finds something to fix (or, with --recording, something that
-// would spoil a recording), and 1 on an unknown command, with the message on stderr. Exit 2 still prints the report.
+// would spoil a recording), and 1 on an unknown command or a mic test that doesn't exist, with the message on
+// stderr. Exit 2 still prints the report.
 export type RunResult = { ok: true; code: 0 | 2; stdout: string } | { ok: false; text: string };
 
 function isExecutable(path: string): boolean {
@@ -72,8 +96,8 @@ export async function locateCli(): Promise<string | null> {
 }
 
 export async function runGreenRoom(args: string[]): Promise<RunResult> {
-  if (!ALLOWED_COMMANDS.has(args[0])) {
-    return { ok: false, text: `Not allowed: ${args[0]}` };
+  if (!isAllowed(args)) {
+    return { ok: false, text: `Not allowed: ${args.join(" ").slice(0, 100)}` };
   }
   if (process.platform !== "darwin") {
     return { ok: false, text: "Green Room only runs on macOS." };
