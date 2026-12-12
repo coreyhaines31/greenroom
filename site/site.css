@@ -155,6 +155,11 @@ h1 em { display: block; }
 .preflight a { font-size: 15px; text-underline-offset: 3px; position: relative; }
 .hero .pop .cam { aspect-ratio: 9/4; background: url(/images/studio.svg) center/cover; }
 #preflight { width: 370px; }
+#camera-toggle { font: 600 13px/1.2 var(--font); color: inherit; background: var(--b2); border: 1px solid var(--b2e); border-radius: 5px; padding: 8px 10px; cursor: pointer; }
+#camera-toggle:hover { filter: brightness(1.08); }
+#camera-note { text-align: center; color: var(--ink2); font: 500 13px/1.25 var(--font); }
+#preflight video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); background: #161616; }
+#preflight .cam:has(video:not([hidden])) { aspect-ratio: 16/9; }
 #preflight .row { border-top: 1px solid var(--line); padding-block: 9px; }
 #preflight .badge-ico svg { fill: none; stroke: currentColor; stroke-width: 1.4; }
 #preflight .led-l { display: inline-flex; font-size: 11px; letter-spacing: .14em; }
@@ -172,8 +177,10 @@ h1 em { display: block; }
   .hero .pill.big { padding: 12px 9px; font-size: 14px; min-height: 44px; }
   .hero .actions svg { display: none; }
   .hero .fineprint { font-size: 13px; }
-  #preflight .fas { grid-template-columns: 1fr 104px; align-items: center; }
-  #preflight .fh { display: grid; gap: 4px; justify-items: start; }
+  #preflight .fas { grid-template-columns: 1fr 104px; align-items: center; gap: 6px; }
+  #preflight .fh { display: grid; gap: 6px; justify-items: start; }
+  #preflight .cam:has(video:not([hidden])), #camera-note { grid-column: 1/-1; }
+  #preflight .fas:has(video:not([hidden])) .fh { grid-column: 1/-1; display: flex; flex-wrap: wrap; }
   #preflight .row { padding-block: 6px; }
 }
 

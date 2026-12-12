@@ -79,18 +79,22 @@
 
         <div class="bx-mount preflight" role="group" aria-label="Interactive example with sample devices">
           <span class="bx-screw"></span><span class="bx-screw"></span><span class="bx-screw"></span><span class="bx-screw"></span>
-          <p class="sample-label">Interactive example · No device access</p>
+          <p class="sample-label">Interactive example · Sample checks</p>
           <div class="pop light" id="preflight">
             <div class="fas">
-              <div class="fh"><span class="np"><i></i>Studio setup</span><span class="ts">9:58 AM</span></div>
-              <div class="cam" aria-hidden="true"></div>
+              <div class="fh">
+                <span class="np"><i></i>Studio setup</span>
+                <button type="button" id="camera-toggle" aria-describedby="camera-note" hidden>Use my camera</button>
+              </div>
+              <div class="cam"><video muted playsinline aria-label="Your local camera preview" hidden></video></div>
+              <p id="camera-note" role="status">Optional preview · No recording or upload</p>
             </div>
             <div class="verdict" role="status" aria-atomic="true">
               <span class="led-l ca">2 of 3 ready</span>
               <b>AirPods took over your mic</b>
               <p>Your Studio setup uses the Shure MV7.</p>
             </div>
-            <div class="row">
+            <div class="row camera">
               <span class="badge-ico"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2" y="5" width="10" height="8" rx="1.5"/><path d="m12 8 4-2v6l-4-2"/></svg></span>
               <span class="nm">Camera</span><span class="vl led-l go">Ready</span><span class="sb">Cam Link 4K</span>
             </div>
