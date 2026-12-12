@@ -6,6 +6,10 @@
     menus.forEach((menu) => { if (!menu.contains(event.target)) menu.open = false; });
   });
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") menus.forEach((menu) => (menu.open = false));
+    if (event.key !== "Escape") return;
+    menus.forEach((menu) => {
+      if (menu.contains(document.activeElement)) menu.querySelector("summary").focus();
+      menu.open = false;
+    });
   });
 })();
