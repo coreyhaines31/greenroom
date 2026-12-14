@@ -167,7 +167,7 @@ struct PanelView: View {
                 if !micDenied {
                     Button(checks.playback.buttonTitle) { checks.hearYourself() }
                         .buttonStyle(.panelCompact)
-                        .disabled(checks.playback.phase != .idle)
+                        .disabled(checks.playback.phase != .idle || checks.micTest.isRunning)
                         .help("Records five seconds and plays them back, so you hear what others will. "
                             + "Nothing is saved.")
                 }
@@ -175,6 +175,12 @@ struct PanelView: View {
             if checks.inputs.isOn {
                 MicComparison(mics: checks.comparableMics, active: monitor.snapshot.active(.microphone),
                               levels: checks.inputs.levels) { monitor.select($0) }
+                    .padding(.horizontal, 14)
+                    .padding(.bottom, 8)
+                MicTestView(
+                    test: checks.micTest, skipped: checks.micTestSkipped,
+                    canRecord: checks.micTestPlan != nil && checks.playback.phase == .idle
+                ) { checks.recordMicTest() }
                     .padding(.horizontal, 14)
                     .padding(.bottom, 8)
             }

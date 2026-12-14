@@ -5,6 +5,9 @@ import { withBugHint } from "./feedback.js";
 
 export const NO_HISTORY = "Nothing yet. Green Room records plug-ins, unplugs, and switches while it's running.";
 export const NO_SETUPS = "No setups saved yet. Open Green Room and click Save as my setup.";
+export const NO_MIC_TESTS =
+  "No mic tests saved yet. The person records one in Green Room: Compare next to the microphone, then Record a " +
+  "test. Or they run `greenroom mic-test record` in Terminal.";
 
 const KINDS = new Set(["camera", "microphone", "speaker"]);
 const TRANSPORTS = new Set([
@@ -12,8 +15,13 @@ const TRANSPORTS = new Set([
   "aggregate", "other",
 ]);
 const CHANGES = new Set(["connected", "disconnected", "selected"]);
+const LEVEL_MEASURES = new Set(["loudness", "speech"]);
 const MAX_TEXT = 300;
 const MAX_ITEMS = 100;
+// A test is a few hundred characters per mic, so a list shows the newest ones and says how many it left out.
+const MAX_TESTS = 20;
+const MAX_CLIPS = 16;
+const MAX_PATH = 1024;
 
 type Shaped = { ok: boolean; text: string };
 type Item = Record<string, unknown>;
@@ -181,5 +189,91 @@ export function shapeSetups(stdout: string): Shaped {
     .filter((setup) => setup.name);
   const answer: Item = { setups };
   if (setups.length === 0) answer.note = NO_SETUPS;
+  return { ok: true, text: JSON.stringify(answer) };
+}
+
+// One decimal is finer than anyone hears, and keeps a table of mics short.
+function tenths(value: unknown): number | undefined {
+  return typeof value === "number" && Number.isFinite(value) ? Math.round(value * 10) / 10 : undefined;
+}
+
+function count(value: unknown): number | undefined {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0 ? value : undefined;
+}
+
+// A full path with no way back up the tree. Paths show where the person keeps their files, so only the test's
+// own folder and the files inside it pass.
+function path(value: unknown): string | undefined {
+  if (typeof value !== "string" || !value.startsWith("/") || value.length > MAX_PATH) return undefined;
+  return /[\0\n\r]/.test(value) || value.split("/").includes("..") ? undefined : value;
+}
+
+function fileIn(folder: string | undefined, value: unknown, extension: string): string | undefined {
+  const file = path(value);
+  if (!folder || !file || !file.endsWith(extension)) return undefined;
+  const name = file.slice(folder.length + 1);
+  return file.startsWith(`${folder}/`) && name.length > extension.length && !name.includes("/") ? file : undefined;
+}
+
+function micTest(test: Item): Item {
+  const folder = path(test.folder);
+  const session = text(test.session);
+  if (test.readable !== true) return compact({ session, folder, unreadable: true });
+
+  const levelMatch = test.levelMatch && typeof test.levelMatch === "object" ? (test.levelMatch as Item) : {};
+  const clips = items(test.clips).slice(0, MAX_CLIPS).map((clip) => {
+    const metrics = clip.metrics && typeof clip.metrics === "object" ? (clip.metrics as Item) : {};
+    const balance = clip.balance && typeof clip.balance === "object" ? (clip.balance as Item) : {};
+    return compact({
+      name: text(clip.name),
+      transport: oneOf(clip.transport, TRANSPORTS),
+      native_sample_rate: count(clip.nativeSampleRate),
+      take: count(clip.take),
+      file: fileIn(folder, clip.file, ".wav"),
+      matched_file: fileIn(folder, clip.matchedFile, ".wav"),
+      match_gain_db: tenths(clip.matchGainDB),
+      speech_dbfs: tenths(metrics.speechDBFS),
+      noise_floor_dbfs: tenths(metrics.noiseFloorDBFS),
+      snr_db: tenths(metrics.snrDB),
+      loudness_lufs: tenths(metrics.loudnessLUFS),
+      true_peak_dbfs: tenths(metrics.truePeakDBFS),
+      clipped_samples: count(metrics.clippedSamples),
+      low_db: tenths(balance.lowDB),
+      mid_db: tenths(balance.midDB),
+      high_db: tenths(balance.highDB),
+      sibilance_db: tenths(balance.sibilanceDB),
+    });
+  }).filter((clip) => clip.name);
+  const notRecorded = items(test.failures)
+    .map((failure) => compact({ name: text(failure.name), reason: text(failure.reason) }))
+    .filter((failure) => failure.name);
+
+  return compact({
+    session,
+    recorded_at: minute(test.recordedAt),
+    seconds: tenths(test.seconds),
+    same_take: typeof test.simultaneous === "boolean" ? test.simultaneous : undefined,
+    sample_rate: count(test.sampleRate),
+    matched_by: oneOf(levelMatch.measure, LEVEL_MEASURES),
+    matched_to: tenths(levelMatch.target),
+    folder,
+    prompt_file: fileIn(folder, test.prompt, ".md"),
+    clips,
+    not_recorded: notRecorded.length ? notRecorded : undefined,
+  });
+}
+
+// `mic-test list` prints an array of tests, newest first; `mic-test show` prints one.
+export function shapeMicTests(stdout: string): Shaped {
+  const parsed = parse(stdout);
+  if (!parsed || typeof parsed !== "object") return unreadable("mic tests");
+
+  const all = Array.isArray(parsed) ? parsed.filter((item) => Boolean(item) && typeof item === "object") : [parsed];
+  const tests = (all as Item[]).slice(0, MAX_TESTS).map(micTest).filter((test) => test.session);
+  const answer: Item = { tests };
+  if (all.length === 0) answer.note = NO_MIC_TESTS;
+  else if (all.length > MAX_TESTS) {
+    answer.note = `These are the ${MAX_TESTS} newest of ${all.length} saved tests. The rest are older.`;
+  }
   return { ok: true, text: JSON.stringify(answer) };
 }
