@@ -24,7 +24,7 @@ TOOL = {
     "microphone": ("/mic-test", "Microphone test", "Live meter, then hear yourself back."),
     "audio": ("/speaker-test", "Speaker test", "Left, right, and a sweep to check every speaker."),
 }
-DOWNLOAD = "https://github.com/coreyhaines31/greenroom/releases/latest"
+DOWNLOAD = "https://github.com/coreyhaines31/greenroom/releases/latest/download/GreenRoom.dmg"
 ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>'
 WARN = '<svg viewBox="0 0 20 18" aria-hidden="true"><path class="warn-fill solid" d="M10 1.6 18.6 16.4H1.4Z"/><path class="warn-mark" d="M10 6.6v4.6M10 13.4v.4"/></svg>'
 

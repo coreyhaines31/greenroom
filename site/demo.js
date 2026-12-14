@@ -24,6 +24,8 @@
   const MICS = ["Shure MV7", "MacBook Pro Microphone", "AirPods Pro"];
 
   const SCENARIOS = {
+    wrong: () => ({ mic: "AirPods Pro", speaker: "Studio Display Speakers", connected: [...ALL, "AirPods Pro"], dark: false, liveIn: "",
+      events: ["9:58 AM · Mic switched to AirPods Pro"] }),
     ready: () => ({ mic: "Shure MV7", speaker: "Studio Display Speakers", connected: [...ALL], dark: false, liveIn: "" }),
     airpods: () => ({ mic: "AirPods Pro", speaker: "AirPods Pro", connected: [...ALL, "AirPods Pro"], dark: false, liveIn: "Zoom",
       events: ["9:58 AM · AirPods Pro connected and took the mic and sound"] }),
@@ -111,6 +113,7 @@
   const btn = (id, text, cls = "b sm") => `<button type="button" class="${cls}" data-act="${esc(id)}">${esc(text)}</button>`;
 
   function render() {
+    const focused = document.activeElement.dataset.act;
     const v = verdict();
     const dark = matchMedia("(prefers-color-scheme: dark)").matches;
     const tips = s.dark ? "💡 Face is too dark · add light in front" : "💡 Light and framing look good";
@@ -119,12 +122,9 @@
     const toCheck = rec.filter((r) => !r.ok).length;
     let h = "";
     h += `<div class="fas"><div class="fh"><span class="np"><i></i>FRAME</span><span class="ts">${esc(s.setup)} setup</span></div>`;
-    h += `<div class="cam${s.dark ? " dim" : ""}"><span class="w"></span><span class="lamp"></span>`;
-    h += '<svg class="sitter" viewBox="0 0 160 90" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><circle cx="80" cy="44" r="15"></circle><path d="M46 90c2-17 16-27 34-27s32 10 34 27Z"></path></svg>';
-    h += `<button type="button" class="fsb" data-act="preview" title="Record preview">⤢</button>`;
-    h += '<svg viewBox="0 0 160 90" preserveAspectRatio="none" aria-hidden="true"><g stroke="#fff" stroke-opacity=".2" stroke-width=".4"><line x1="53.3" y1="0" x2="53.3" y2="90"></line><line x1="106.7" y1="0" x2="106.7" y2="90"></line><line x1="0" y1="30" x2="160" y2="30"></line><line x1="0" y1="60" x2="160" y2="60"></line></g></svg></div>';
+    h += `<div class="cam${s.dark ? " dim" : ""}"><button type="button" class="fsb" data-act="preview" aria-label="Record preview">⤢</button></div>`;
     h += `<div class="labs"><span class="lo">${tips}</span><span class="ls">${esc(s.camera)} · ${kind(s.camera)}</span></div></div>`;
-    h += `<div class="verdict"><span class="led-l ${v.led}">${esc(v.label)}</span><b>${esc(v.title)}</b><p>${esc(v.body)}</p></div>`;
+    h += `<div class="verdict" tabindex="-1"><span class="led-l ${v.led}">${esc(v.label)}</span><b>${esc(v.title)}</b><p>${esc(v.body)}</p></div>`;
     if (v.acts.length) {
       h += '<div class="acts">' + v.acts.map((a) => a.href
         ? `<a class="b" href="${a.href}">${esc(a.text)}</a>`
@@ -174,6 +174,10 @@
     h += `<div class="pf"><span>${btn("setups", s.setup + " ▾")} ${btn("history", ui.history ? "Hide history" : "History")}</span>${btn("gear", "⚙", "tbi")}</div>`;
     root.className = "pop " + (dark ? "dark" : "light");
     root.innerHTML = h;
+    if (focused) {
+      const next = root.querySelector(`[data-act="${CSS.escape(focused)}"]`) || root.querySelector(".verdict");
+      next.focus();
+    }
     const ready = issues().length === 0; // the menu bar icon warns about device changes, not lighting tips
     menubar.classList.toggle("warn", !ready);
     menubar.setAttribute("aria-label", ready ? "Menu bar icon: ready" : "Menu bar icon: something needs a look");
@@ -254,8 +258,8 @@
   keys.forEach((k) => k.addEventListener("click", () => {
     start(k.dataset.scenario);
     say(k.dataset.say);
-    // On a phone the panel sits below the buttons, so bring it into view.
-    if (root.getBoundingClientRect().top > innerHeight * 0.6) root.parentElement.scrollIntoView({ behavior: "smooth", block: "start" });
+    root.querySelector(".verdict").focus({ preventScroll: true });
+    if (root.getBoundingClientRect().top > innerHeight * 0.6) root.parentElement.scrollIntoView({ behavior: still ? "instant" : "smooth" });
   }));
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
 
@@ -271,5 +275,7 @@
   }
   setInterval(levels, still ? 1000 : 140);
 
-  start("airpods");
+  const initial = document.querySelector('[data-scenario][aria-pressed="true"]');
+  start(initial.dataset.scenario);
+  say(initial.dataset.say);
 })();
