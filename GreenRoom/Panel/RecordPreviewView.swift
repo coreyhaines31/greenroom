@@ -24,6 +24,10 @@ struct RecordPreviewView: View {
     @AppStorage("peakingSensitivity") private var peakingSensitivity = PeakingSensitivity.medium
     @AppStorage("previewLUT") private var lutPath = ""
     @State private var monitorTools = PreviewMonitor()
+    @State private var lightTuning = LightTuning()
+    @State private var showingLights = false
+    @State private var takes = TakeRecording()
+    @State private var showingTake = false
 
     var body: some View {
         ZStack {
@@ -38,16 +42,24 @@ struct RecordPreviewView: View {
                 Text(cameraMessage).font(.title3).foregroundStyle(.secondary)
             }
             VStack {
+                // Recording sits by the check that says you're ready, and the lights by the advice
+                // about light. The control bar below is already as wide as a small screen.
                 HStack(alignment: .top) {
                     readinessPill
+                    TakeControl(takes: takes, microphone: monitor.snapshot.active(.microphone),
+                                camera: monitor.previewCamera, showingReport: $showingTake)
                     Spacer()
                     if let advice = checks.camera.advice {
                         Label(advice, systemImage: "lightbulb").pill()
                     }
+                    LightTuningView(tuning: lightTuning, camera: checks.camera, isPresented: $showingLights)
                 }
                 Spacer()
                 controls
                     .onHover { overControls = $0 }
+                    // The bar doesn't shrink. In a window narrower than it, this keeps the row
+                    // above within the window, so its buttons can't be pushed off the edge.
+                    .frame(minWidth: 0, maxWidth: .infinity)
             }
             .padding(20)
             .opacity(controlsShown ? 1 : 0)
@@ -63,12 +75,16 @@ struct RecordPreviewView: View {
             #if DEBUG
             showingGuides = CommandLine.arguments.contains("--open-guides-popover")
             showingMonitor = CommandLine.arguments.contains("--open-monitor-popover")
+            showingLights = CommandLine.arguments.contains("--open-lights-popover")
             #endif
             syncMonitor()
             checks.camera.setOrientation(orientation)
         }
         .onDisappear {
             hideTask?.cancel()
+            // Closing the preview ends a take and a tuning run, so neither goes on unseen.
+            takes.stop()
+            lightTuning.stop()
             monitorTools.detach(from: checks.camera)
             checks.camera.setOrientation(PictureOrientation())
         }
@@ -199,7 +215,8 @@ struct RecordPreviewView: View {
         hideTask?.cancel()
         hideTask = Task {
             try? await Task.sleep(for: .seconds(3))
-            guard !Task.isCancelled, !overControls, !showingCheck, !showingGuides, !showingMonitor else { return }
+            guard !Task.isCancelled, !overControls, !showingCheck, !showingGuides, !showingMonitor,
+                  !showingLights, !showingTake, !takes.isRecording else { return }
             withAnimation(.easeIn(duration: 0.4)) { controlsShown = false }
             NSCursor.setHiddenUntilMouseMoves(true)
         }
@@ -262,8 +279,11 @@ struct RecordPreviewView: View {
         }
         .fixedSize()
     }
+}
 
-    private func device(_ kind: DeviceKind, symbol: String, selected: Device?, width: CGFloat?) -> some View {
+private extension RecordPreviewView {
+    /// One device's menu in the control bar, with its symbol.
+    func device(_ kind: DeviceKind, symbol: String, selected: Device?, width: CGFloat?) -> some View {
         HStack(spacing: 6) {
             Image(systemName: symbol).foregroundStyle(.secondary).accessibilityHidden(true)
             if let width {
@@ -324,7 +344,8 @@ struct SegmentedLevelMeter: View {
     }
 }
 
-private extension View {
+extension View {
+    /// The look of everything along the top of the Record Preview.
     func pill() -> some View {
         font(.callout)
             .padding(.horizontal, 12)
